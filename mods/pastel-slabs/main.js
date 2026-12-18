@@ -38,7 +38,10 @@ function pad2(n) {
 
 function clockNow() {
   const d = new Date();
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const h24 = d.getHours();
+  const h12 = h24 % 12 || 12;
+  const period = h24 >= 12 ? "PM" : "AM";
+  return `${h12}:${pad2(d.getMinutes())} ${period}`;
 }
 
 function icon(name, size) {
