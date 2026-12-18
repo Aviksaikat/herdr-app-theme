@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "Glass Studio",
+  "overlay": { "kind": "dialog", "width": 680 },
+  "palette": [
+    {
+      "title": "Glass Studio: Theme & Frost",
+      "command": "mod.open",
+      "args": { "name": "glass-studio" },
+      "words": "theme catppuccin dracula material tokyo gruvbox emerald frappe macchiato sapphire blur glass frost"
+    }
+  ]
+}
