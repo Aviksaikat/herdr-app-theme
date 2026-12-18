@@ -1,0 +1,483 @@
+{
+  "id": "root",
+  "type": "column",
+  "title": "Pastel Slabs",
+  "preview": "layouts/pastel-slabs.svg",
+  "titlebar": "none",
+  "traffic_lights": [
+    22,
+    26
+  ],
+  "window_blur": true,
+  "background": "#00000000",
+  "theme": "dracula",
+  "colors": {
+    "canvas": "#00000000",
+    "chrome": "#00000000",
+    "background": "#00000000",
+    "border": "#ffffff22",
+    "raised": "#ffffff24",
+    "hover": "#ffffff1e",
+    "muted": "#ffffffeb",
+    "dim": "#ffffffc4"
+  },
+  "terminal_padding": [
+    12,
+    16
+  ],
+  "terminal_opacity": 0,
+  "padding": 10,
+  "gap": 8,
+  "options": {
+    "glass_frost": {
+      "kind": "choice",
+      "label": "Glass clarity",
+      "description": "How transparent frosted cards and panes are. Colors automatically match your active Theme.",
+      "default": "clear",
+      "choices": [
+        {
+          "value": "ultra",
+          "label": "Ultra Clear"
+        },
+        {
+          "value": "clear",
+          "label": "Clear"
+        },
+        {
+          "value": "balanced",
+          "label": "Balanced"
+        },
+        {
+          "value": "deep",
+          "label": "Deep Glass"
+        }
+      ]
+    },
+    "card_radius": {
+      "kind": "choice",
+      "label": "Card corners",
+      "description": "Corner roundness for glass cards and terminal panes.",
+      "default": "14",
+      "choices": [
+        {
+          "value": "8",
+          "label": "8px"
+        },
+        {
+          "value": "14",
+          "label": "14px"
+        },
+        {
+          "value": "20",
+          "label": "20px"
+        }
+      ],
+      "set": {
+        "8": {
+          "top": {
+            "radius": 8
+          },
+          "sidebar": {
+            "radius": 8
+          },
+          "tabs": {
+            "radius": 8
+          },
+          "panel": {
+            "radius": 8
+          },
+          "status": {
+            "radius": 8
+          },
+          "main": {
+            "content": {
+              "pane": {
+                "radius": 8
+              }
+            }
+          }
+        },
+        "14": {
+          "top": {
+            "radius": 14
+          },
+          "sidebar": {
+            "radius": 16
+          },
+          "tabs": {
+            "radius": 14
+          },
+          "panel": {
+            "radius": 14
+          },
+          "status": {
+            "radius": 12
+          },
+          "main": {
+            "content": {
+              "pane": {
+                "radius": 14
+              }
+            }
+          }
+        },
+        "20": {
+          "top": {
+            "radius": 18
+          },
+          "sidebar": {
+            "radius": 20
+          },
+          "tabs": {
+            "radius": 18
+          },
+          "panel": {
+            "radius": 20
+          },
+          "status": {
+            "radius": 14
+          },
+          "main": {
+            "content": {
+              "pane": {
+                "radius": 18
+              }
+            }
+          }
+        }
+      }
+    },
+    "card_gap": {
+      "kind": "choice",
+      "label": "Spacing",
+      "description": "Space between floating glass cards and split panes.",
+      "default": "8",
+      "choices": [
+        {
+          "value": "6",
+          "label": "Compact"
+        },
+        {
+          "value": "8",
+          "label": "Balanced"
+        },
+        {
+          "value": "12",
+          "label": "Airy"
+        }
+      ],
+      "set": {
+        "6": {
+          "root": {
+            "padding": 6,
+            "gap": 6
+          },
+          "body": {
+            "gap": 6
+          },
+          "work": {
+            "gap": 6
+          },
+          "work-body": {
+            "gap": 6
+          },
+          "main": {
+            "content": {
+              "pane": {
+                "gap": 6
+              }
+            }
+          }
+        },
+        "8": {
+          "root": {
+            "padding": 10,
+            "gap": 8
+          },
+          "body": {
+            "gap": 8
+          },
+          "work": {
+            "gap": 8
+          },
+          "work-body": {
+            "gap": 8
+          },
+          "main": {
+            "content": {
+              "pane": {
+                "gap": 8
+              }
+            }
+          }
+        },
+        "12": {
+          "root": {
+            "padding": 14,
+            "gap": 12
+          },
+          "body": {
+            "gap": 12
+          },
+          "work": {
+            "gap": 12
+          },
+          "work-body": {
+            "gap": 12
+          },
+          "main": {
+            "content": {
+              "pane": {
+                "gap": 12
+              }
+            }
+          }
+        }
+      }
+    },
+    "sidebar_button": {
+      "kind": "choice",
+      "label": "Sidebar button",
+      "description": "What clicking the sidebar button does.",
+      "default": "rail",
+      "choices": [
+        {
+          "value": "rail",
+          "label": "Fold to rail"
+        },
+        {
+          "value": "hide",
+          "label": "Hide"
+        }
+      ]
+    },
+    "space_marks": {
+      "kind": "choice",
+      "label": "Space marks",
+      "description": "How spaces are marked in the sidebar.",
+      "default": "color",
+      "choices": [
+        {
+          "value": "color",
+          "label": "Color"
+        },
+        {
+          "value": "letter",
+          "label": "Letter"
+        }
+      ]
+    },
+    "helpers": {
+      "kind": "choice",
+      "label": "Helpers",
+      "description": "How an agent's helpers start in the CREW list.",
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "folded",
+          "label": "Folded"
+        }
+      ]
+    }
+  },
+  "children": [
+    {
+      "id": "top",
+      "type": "block",
+      "size": {
+        "px": 48
+      },
+      "window_drag": true,
+      "background": "#1e1f2e6b",
+      "border": {
+        "width": 1,
+        "color": "#bd93f961"
+      },
+      "radius": 14,
+      "content": {
+        "mod": "pastel-slabs",
+        "props": {
+          "part": "top"
+        }
+      }
+    },
+    {
+      "id": "body",
+      "type": "row",
+      "gap": 8,
+      "children": [
+        {
+          "id": "sidebar",
+          "type": "block",
+          "size": {
+            "px": 232
+          },
+          "min": 76,
+          "max": 480,
+          "resizable": false,
+          "background": "#1e1f2e6b",
+          "border": {
+            "width": 1,
+            "color": "#bd93f961"
+          },
+          "radius": 16,
+          "content": {
+            "mod": "pastel-slabs",
+            "props": {
+              "part": "side"
+            }
+          }
+        },
+        {
+          "id": "work",
+          "type": "column",
+          "resizable": false,
+          "gap": 8,
+          "children": [
+            {
+              "id": "tabs",
+              "type": "row",
+              "size": {
+                "px": 40
+              },
+              "background": "#1e1f2e6b",
+              "border": {
+                "width": 1,
+                "color": "#bd93f961"
+              },
+              "radius": 14,
+              "resizable": false,
+              "children": [
+                {
+                  "id": "tab-strip",
+                  "type": "block",
+                  "window_drag": true,
+                  "content": {
+                    "mod": "glass-tabs",
+                    "props": {
+                      "style": "pastel"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "work-body",
+              "type": "row",
+              "gap": 8,
+              "children": [
+                {
+                  "id": "sheet-left-margin",
+                  "type": "row",
+                  "size": {
+                    "px": 0
+                  },
+                  "hidden": true,
+                  "children": []
+                },
+                {
+                  "id": "main",
+                  "type": "block",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "gap": 8,
+                      "radius": 14,
+                      "background": "#282a3699",
+                      "lone": true,
+                      "border": {
+                        "width": 1,
+                        "color": "#9580ff4d"
+                      },
+                      "focus": {
+                        "width": 1,
+                        "color": "#bd93f9db"
+                      },
+                      "veil": 0.15,
+                      "header": {
+                        "content": {
+                          "mod": "sheet-pane"
+                        },
+                        "height": 30,
+                        "position": "top",
+                        "reveal": "always"
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "panel",
+                  "type": "column",
+                  "hidden": true,
+                  "size": {
+                    "px": 340
+                  },
+                  "min": 280,
+                  "max": 900,
+                  "background": "#1e1f2e6b",
+                  "border": {
+                    "width": 1,
+                    "color": "#bd93f961"
+                  },
+                  "radius": 14,
+                  "children": [
+                    {
+                      "id": "panel-body",
+                      "type": "stack",
+                      "active": "files",
+                      "children": [
+                        {
+                          "id": "files",
+                          "type": "block",
+                          "content": {
+                            "mod": "files",
+                            "props": {
+                              "bare": true
+                            }
+                          }
+                        },
+                        {
+                          "id": "changes",
+                          "type": "block",
+                          "content": {
+                            "mod": "changes",
+                            "props": {
+                              "bare": true
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "type": "block",
+      "size": {
+        "px": 32
+      },
+      "background": "#1e1f2e6b",
+      "border": {
+        "width": 1,
+        "color": "#bd93f961"
+      },
+      "radius": 12,
+      "content": {
+        "mod": "glass-status",
+        "props": {
+          "style": "pastel"
+        }
+      }
+    }
+  ]
+}

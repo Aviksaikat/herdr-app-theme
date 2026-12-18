@@ -1,7 +1,7 @@
 import { appHome, checking, readTextFile, writeTextFile } from "herdr";
 
 export const SHIPPED = ["main", "terminals", "win98"];
-export const CARDS = ["sidebar", "tabs", "panel", "status"];
+export const CARDS = ["top", "sidebar", "tabs", "panel", "status"];
 
 export const PRESETS = [
   {

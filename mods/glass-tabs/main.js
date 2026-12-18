@@ -1,6 +1,8 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, checking, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
+import { spaces, panes, checking, run, openOverlay, theme, window, shared, layout, settings, props } from "herdr";
+
+const PASTEL_PILLS = ["#cba6f7", "#89dceb", "#a6e3a1", "#f9e2af", "#f38ba8"];
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -99,6 +101,7 @@ export default class GlassTabs extends View {
     const active = shown.findIndex((tab) => tab.active);
     const selected = shown[active]?.id;
     const allPanes = panes();
+    const isPastel = props()?.style === "pastel" || shared("layout") === "pastel-slabs";
 
     if (selected !== this.selected || active !== this.selectedIndex) {
       this.selected = selected;
@@ -129,26 +132,37 @@ export default class GlassTabs extends View {
       const name = label(c, lead);
       const activeBorder = withAlpha(t.accent, "88");
       const activeBg = withAlpha(t.accent, "2b");
+      const pastelBase = c.status === "blocked" && !c.active
+        ? "#f38ba8"
+        : c.active
+          ? "#fab387"
+          : PASTEL_PILLS[i % PASTEL_PILLS.length];
+      const tabBg = isPastel
+        ? (c.active ? "#fab387e8" : withAlpha(pastelBase, "b8"))
+        : (c.active ? activeBg : "#00000000");
+      const tabFg = isPastel ? "#11111b" : (c.active ? t.foreground : t.muted);
+      const tabLabel = isPastel ? `${String(i + 1).padStart(2, "0")} ${name.toUpperCase()}` : name;
       return h_flex()
         .id(`tab-${c.id}`)
-        .h(26)
-        .px(9)
+        .h(isPastel ? 25 : 26)
+        .px(isPastel ? 12 : 9)
         .gap(7)
-        .rounded(8)
+        .rounded(isPastel ? 13 : 8)
         .items_center()
         .flex_none()
-        .text_size(12.5)
+        .text_size(isPastel ? 11.5 : 12.5)
         .cursor_pointer()
         .when(i <= active, (el) => el.on_size_change((_size, cx) => {
           this.scroll.scroll_to_item(active);
           cx.notify();
         }))
         .border(1)
-        .border_color(c.active ? activeBorder : "#00000000")
-        .bg(c.active ? activeBg : "#00000000")
-        .text_color(c.active ? t.foreground : t.muted)
-        .when(c.active, (el) => el.font_medium())
-        .hover((s) => s.bg(c.active ? t.selected : t.hover).text_color(t.foreground))
+        .border_color(isPastel ? (c.active ? "#ffffff66" : "#00000000") : (c.active ? activeBorder : "#00000000"))
+        .bg(tabBg)
+        .text_color(tabFg)
+        .when(isPastel || c.active, (el) => el.font_semibold())
+        .when(isPastel && c.status === "blocked" && !c.active, (el) => el.loop("opacity", { from: 0.55, to: 1, period: 800 }))
+        .hover((s) => isPastel ? s.opacity(0.86) : s.bg(c.active ? t.selected : t.hover).text_color(t.foreground))
         .on_mouse_down("left", (e, cx) => {
           cx.stop_propagation();
           this.pressed = c.id;
@@ -167,20 +181,20 @@ export default class GlassTabs extends View {
           cx.stop_propagation();
           openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } });
         })
-        .when(Boolean(program?.icon), (el) => el.child(
+        .when(Boolean(program?.icon) && !isPastel, (el) => el.child(
           div()
             .flex_none()
             .opacity(c.active ? 1 : 0.72)
             .child(program.tint ? svg(program.icon).size(14).text_color(c.active ? t.foreground : t.muted) : image(program.icon).size(14)),
         ))
-        .child(div().max_w(170).truncate().child(c.zoomed ? `${name} Z` : name))
-        .when(c.status === "working", (el) => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
-        .when(c.status === "blocked" || c.status === "done", (el) => el.child(div().size(6).rounded(3).bg(t[c.status])))
+        .child(div().max_w(170).truncate().child(c.zoomed ? `${tabLabel} Z` : tabLabel))
+        .when(c.status === "working", (el) => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(isPastel ? "#11111b" : t.working).spin(900)))
+        .when(!isPastel && (c.status === "blocked" || c.status === "done"), (el) => el.child(div().size(6).rounded(3).bg(t[c.status])))
         .when(c.active, (el) => el.child(
           div()
             .id(`close-${c.id}`)
-            .text_color(t.dim)
-            .hover((s) => s.text_color(t.foreground))
+            .text_color(isPastel ? "#11111b99" : t.dim)
+            .hover((s) => s.text_color(isPastel ? "#11111b" : t.foreground))
             .on_mouse_down("left", stop)
             .on_click((_e, cx) => {
               cx.stop_propagation();
@@ -193,7 +207,8 @@ export default class GlassTabs extends View {
     const root = layout();
     const sidebar = find(root, "sidebar");
     const w = window();
-    const lightsPadding = w?.platform === "macos" && w.titlebar === "none" && !w.fullscreen && root?.traffic_lights
+    const inTopRow = !find(root, "top");
+    const lightsPadding = inTopRow && w?.platform === "macos" && w.titlebar === "none" && !w.fullscreen && root?.traffic_lights
       ? Math.max(8, (root.traffic_lights[0] + 64) / settings().zoom - (sidebar?.hidden ? 0 : sidebar?.size?.px ?? 0))
       : 8;
 
@@ -266,7 +281,28 @@ export default class GlassTabs extends View {
           })
           .children(shown.map(item)),
       )
-      .child(button("tab-new", svg("mods/workspace-chrome/plus.svg").size(14), "New tab", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
+      .when(isPastel, (el) => el.child(
+        div()
+          .id("tab-new")
+          .h(25)
+          .px(11)
+          .flex()
+          .flex_none()
+          .items_center()
+          .justify_center()
+          .rounded(13)
+          .cursor_pointer()
+          .bg("#ffffff24")
+          .text_color(t.foreground)
+          .text_size(13)
+          .font_semibold()
+          .hover((s) => s.bg("#cba6f7b8").text_color("#11111b"))
+          .tooltip("New tab")
+          .on_mouse_down("left", stop)
+          .on_click(() => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 }))
+          .child("+"),
+      ))
+      .when(!isPastel, (el) => el.child(button("tab-new", svg("mods/workspace-chrome/plus.svg").size(14), "New tab", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 }))))
       .when(enabled.includes("files"), (el) => el.child(panelButton("files", "Files", "mods/files/file.svg")))
       .when(enabled.includes("changes"), (el) => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
       .when(w?.buttons, (el) => el

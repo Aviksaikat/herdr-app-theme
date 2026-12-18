@@ -63,7 +63,8 @@ for src in "${REPO_DIR}/themes/"*.json; do
     link_item "${src}" "${TARGET_DIR}/themes/${name}" "themes/${name}"
 done
 
-for src in "${REPO_DIR}/layouts/frosted-glass.json" "${REPO_DIR}/layouts/frosted-glass.svg"; do
+for src in "${REPO_DIR}/layouts/"*.json "${REPO_DIR}/layouts/"*.svg; do
+    [[ -e "${src}" ]] || continue
     name="$(basename "${src}")"
     link_item "${src}" "${TARGET_DIR}/layouts/${name}" "layouts/${name}"
 done

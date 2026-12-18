@@ -9,7 +9,8 @@ import {
 } from "./limits.js";
 
 const SHIPPED = ["main", "terminals", "win98"];
-const CARDS = ["sidebar", "tabs", "panel", "status"];
+const CARDS = ["top", "sidebar", "tabs", "panel", "status"];
+const PASTEL_STRIPS = ["#cba6f7", "#89dceb", "#f9e2af", "#a6e3a1"];
 
 const THEME_LABELS = {
   "tokyo-cyan": "Tokyo Cyan",
@@ -489,6 +490,8 @@ export default class GlassStatus extends View {
         .child(div().text_size(11).font_medium().text_color(p.remaining <= 35 ? barColor : t.foreground).child(`${displayPct}%`));
     };
 
+    const pastelBar = props()?.style === "pastel" || shared("layout") === "pastel-slabs";
+
     return h_flex()
       .size_full()
       .px(14)
@@ -497,6 +500,13 @@ export default class GlassStatus extends View {
       .bg("#00000000")
       .text_size(11.8)
       .text_color(t.muted)
+      .when(pastelBar, (el) => el.child(
+        h_flex()
+          .gap(4)
+          .items_center()
+          .pr(4)
+          .children(PASTEL_STRIPS.map((c, idx) => div().w(idx === 0 ? 18 : 22).h(7).rounded(4).bg(withAlpha(c, "cc")))),
+      ))
       .child(info(space?.machine ? "server" : "monitor", space?.machine ?? "This computer"))
       .when(Boolean(space?.branch), (el) => el.child(info("branch", space.branch)))
       .child(
