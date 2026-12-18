@@ -1,9 +1,12 @@
-import { View, div, svg } from "gpui-kit";
-import { h_flex } from "gpui-base";
+import { View, div, svg, image } from "gpui-kit";
+import { v_flex, h_flex } from "gpui-base";
 import {
-  spaces, agents, theme, settings, layoutOptions, shared,
+  spaces, agents, theme, settings, layoutOptions, shared, setShared, props, openOverlay, closeOverlay,
   run, window, keys, appHome, readTextFile, writeTextFile, checking,
 } from "herdr";
+import {
+  loadCachedLimits, saveCachedLimits, formatReset, fetchAllLimits,
+} from "./limits.js";
 
 const SHIPPED = ["main", "terminals", "win98"];
 const CARDS = ["sidebar", "tabs", "panel", "status"];
@@ -180,11 +183,195 @@ function formatShortcut(shortcut, mac) {
   }).join(", ");
 }
 
+function barColorFor(t, remaining) {
+  if (remaining <= 15) return "#ff5555";
+  if (remaining <= 35) return "#fbbf24";
+  return t.done ?? "#50fa7b";
+}
+
+function limitTooltip(p) {
+  const name = p.id === "antigravity" ? "Antigravity" : p.label;
+  const parts = p.windows.map((w) => {
+    const rst = formatReset(w.resetMs);
+    return `${w.label}: ${w.remaining}% left (${w.used}% used${rst ? `, resets ${rst}` : ""})`;
+  });
+  return `${name}${p.plan ? ` (${p.plan})` : ""} · ${parts.join(" · ")} · Click for details`;
+}
+
+const SHARED_KEY = "glass.limits.data";
+
 export default class GlassStatus extends View {
-  init() {
+  init(_props, cx) {
+    const options = props();
+    this.isPopup = options?.view === "limits" || Boolean(options?.overlay);
     this.lastSyncKey = null;
     this.pendingSync = null;
     this.syncing = false;
+    this.refreshing = false;
+    this.limits = this.readState();
+    if (this.isPopup) {
+      this.handle = cx.focus_handle();
+      this.handle.focus();
+    }
+    if (checking()) return;
+    if (!this.isPopup) {
+      setShared(SHARED_KEY, this.limits);
+      cx.timer.every(120000, (cx) => {
+        if (window()?.visible !== false) this.refreshLimits(cx);
+      });
+      this.refreshLimits(cx);
+    } else if (Date.now() - (this.limits.ts ?? 0) > 45000 || (this.limits.providers?.length ?? 0) === 0) {
+      this.refreshLimits(cx);
+    }
+  }
+
+  readState() {
+    const s = shared(SHARED_KEY);
+    if (s && typeof s === "object" && Array.isArray(s.providers)) return s;
+    return loadCachedLimits();
+  }
+
+  writeState(next) {
+    this.limits = next;
+    saveCachedLimits(next);
+    setShared(SHARED_KEY, next);
+  }
+
+  refreshLimits(cx) {
+    if (checking() || this.refreshing) return;
+    this.refreshing = true;
+    cx.spawn(async (cx) => {
+      try {
+        const seed = this.readState().providers ?? [];
+        const apply = (providers) => {
+          const prev = this.readState();
+          if (providers.length > 0 || prev.providers.length === 0) {
+            this.writeState({ ts: Date.now(), mode: prev.mode ?? "remaining", providers });
+            cx.notify();
+          }
+        };
+        const providers = await fetchAllLimits((partial) => apply(partial), seed);
+        apply(providers);
+      } catch {}
+      this.refreshing = false;
+      cx.notify();
+    });
+  }
+
+  setMode(mode, cx) {
+    const cur = this.readState();
+    this.writeState({ ...cur, mode });
+    cx.notify();
+  }
+
+  renderLimitsPopup(t) {
+    const mode = this.limits.mode === "used" ? "used" : "remaining";
+    const providers = this.limits.providers ?? [];
+    const pillBtn = (id, label, active, onClick) => div()
+      .id(id)
+      .px(8)
+      .py(3)
+      .rounded(6)
+      .cursor_pointer()
+      .text_size(11)
+      .bg(active ? t.selected : t.raised)
+      .text_color(active ? t.foreground : t.muted)
+      .when(active, (el) => el.font_medium())
+      .hover((s) => s.bg(t.hover).text_color(t.foreground))
+      .on_click(onClick)
+      .child(label);
+
+    return v_flex()
+      .id("limits-popup")
+      .track_focus(this.handle)
+      .on_key_down((e, cx) => {
+        if (e.key === "escape") {
+          closeOverlay(props().overlay);
+          cx.stop_propagation();
+        }
+      })
+      .w_full()
+      .p(14)
+      .gap(10)
+      .bg(t.popover)
+      .text_color(t.foreground)
+      .child(
+        h_flex()
+          .items_center()
+          .justify_between()
+          .child(div().text_size(13).font_semibold().child("Agent Usage Limits"))
+          .child(
+            h_flex()
+              .gap(4)
+              .items_center()
+              .child(pillBtn("mode-rem", "Left", mode === "remaining", (_e, cx) => this.setMode("remaining", cx)))
+              .child(pillBtn("mode-used", "Used", mode === "used", (_e, cx) => this.setMode("used", cx)))
+              .child(pillBtn("limits-refresh", this.refreshing ? "..." : "↻", false, (_e, cx) => this.refreshLimits(cx))),
+          ),
+      )
+      .when(providers.length === 0, (el) => el.child(
+        div().py(16).text_size(12).text_color(t.dim).child(this.refreshing ? "Fetching agent quotas..." : "No active agent quota data found."),
+      ))
+      .child(
+        v_flex()
+          .w_full()
+          .gap(8)
+          .children(providers.map((p) => {
+            const title = p.id === "antigravity" ? "Antigravity" : p.id === "claude" ? "Claude Code" : "Codex";
+            return v_flex()
+              .p(9)
+              .gap(6)
+              .rounded(8)
+              .bg(t.raised)
+              .border(1)
+              .border_color(t.border)
+              .child(
+                h_flex()
+                  .items_center()
+                  .justify_between()
+                  .child(
+                    h_flex()
+                      .gap(6)
+                      .items_center()
+                      .child(image(p.icon).size(13))
+                      .child(div().text_size(12).font_semibold().child(title)),
+                  )
+                  .when(Boolean(p.plan), (el) => el.child(
+                    div().text_size(10.5).text_color(t.dim).child(p.plan),
+                  )),
+              )
+              .children(p.windows.map((w) => {
+                const val = mode === "used" ? w.used : w.remaining;
+                const fillPct = mode === "used" ? w.used : w.remaining;
+                const color = barColorFor(t, w.remaining);
+                const rst = formatReset(w.resetMs);
+                return v_flex()
+                  .gap(3)
+                  .child(
+                    h_flex()
+                      .items_center()
+                      .justify_between()
+                      .text_size(11)
+                      .child(div().text_color(t.muted).child(`${w.label} (${mode === "used" ? "used" : "left"})`))
+                      .child(
+                        h_flex()
+                          .gap(6)
+                          .items_center()
+                          .when(Boolean(rst), (el) => el.child(div().text_color(t.dim).child(`resets ${rst}`)))
+                          .child(div().font_semibold().text_color(color).child(`${val}%`)),
+                      ),
+                  )
+                  .child(
+                    div()
+                      .w(270)
+                      .h(5)
+                      .rounded(3)
+                      .bg("#ffffff1c")
+                      .child(div().w(Math.max(4, Math.round((270 * fillPct) / 100))).h_full().rounded(3).bg(color)),
+                  );
+              }));
+          })),
+      );
   }
 
   hint() {
@@ -225,6 +412,12 @@ export default class GlassStatus extends View {
 
   render(cx) {
     const t = theme();
+    this.limits = this.readState();
+    if (this.isPopup) return this.renderLimitsPopup(t);
+    if (!checking() && window()?.visible !== false && Date.now() - (this.limits.ts ?? 0) > 120000 && !this.refreshing) {
+      this.refreshLimits(cx);
+    }
+
     const space = spaces().find((s) => s.active);
     const list = agents();
     const needs = list.filter((a) => a.status === "blocked").length;
@@ -259,10 +452,47 @@ export default class GlassStatus extends View {
       .child(svg(iconPath).size(12))
       .child(text);
 
+    const mode = this.limits.mode === "used" ? "used" : "remaining";
+    const providers = this.limits.providers ?? [];
+    const limitPill = (p) => {
+      const displayPct = mode === "used" ? p.used : p.remaining;
+      const barColor = barColorFor(t, p.remaining);
+      const fillPx = Math.max(2, Math.round((20 * displayPct) / 100));
+      return h_flex()
+        .id(`limit-${p.id}`)
+        .h(20)
+        .px(6)
+        .gap(5)
+        .items_center()
+        .rounded(6)
+        .cursor_pointer()
+        .bg(t.raised)
+        .hover((s) => s.bg(t.hover))
+        .tooltip(limitTooltip(p))
+        .on_click(() => openOverlay({
+          mod: "glass-status",
+          kind: "popup",
+          width: 320,
+          height: 318,
+          props: { view: "limits" },
+        }))
+        .child(image(p.icon).size(12))
+        .child(div().text_size(11).text_color(t.muted).child(p.label))
+        .child(
+          div()
+            .w(20)
+            .h(4)
+            .rounded(2)
+            .bg("#ffffff24")
+            .child(div().w(fillPx).h_full().rounded(2).bg(barColor)),
+        )
+        .child(div().text_size(11).font_medium().text_color(p.remaining <= 35 ? barColor : t.foreground).child(`${displayPct}%`));
+    };
+
     return h_flex()
       .size_full()
       .px(14)
-      .gap(14)
+      .gap(10)
       .items_center()
       .bg("#00000000")
       .text_size(11.8)
@@ -278,6 +508,9 @@ export default class GlassStatus extends View {
           .when(needs > 0, (el) => el.child(div().text_color(t.blocked).child(`· ${needs} ${needs === 1 ? "needs" : "need"} you`))),
       )
       .child(div().flex_1())
+      .when(providers.length > 0, (el) => el.child(
+        h_flex().gap(5).items_center().children(providers.map(limitPill)),
+      ))
       .child(
         pill(
           "status-studio",

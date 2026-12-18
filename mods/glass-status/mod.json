@@ -1,4 +1,13 @@
 {
   "place": "none",
-  "title": "Glass Status"
+  "title": "Glass Status",
+  "overlay": { "kind": "dialog", "width": 320 },
+  "palette": [
+    {
+      "title": "Agent Usage Limits",
+      "command": "mod.open",
+      "args": { "name": "glass-status" },
+      "words": "usage limit quota antigravity claude codex rate"
+    }
+  ]
 }
