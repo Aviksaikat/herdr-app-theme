@@ -2,7 +2,7 @@ import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import {
   spaces, agents, theme, settings, layoutOptions, shared,
-  run, window, keys, appHome, readTextFile, writeTextFile, checking, notify,
+  run, window, keys, appHome, readTextFile, writeTextFile, checking,
 } from "herdr";
 
 const SHIPPED = ["main", "terminals", "win98"];
@@ -223,40 +223,6 @@ export default class GlassStatus extends View {
     });
   }
 
-  togglePulse(cx) {
-    if (checking()) return;
-    const layoutName = shared("layout");
-    if (!layoutName) return;
-    const nextValue = !(layoutOptions().pulse_drawer === true);
-    const path = `${appHome()}/settings.json`;
-    cx.spawn(async () => {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        let raw = null;
-        let data = {};
-        try {
-          raw = await readTextFile(path);
-          data = raw ? JSON.parse(raw) : {};
-          if (!data || typeof data !== "object" || Array.isArray(data)) return;
-        } catch {
-          return;
-        }
-        const layoutsMap = (data.layouts && typeof data.layouts === "object" && !Array.isArray(data.layouts))
-          ? { ...data.layouts }
-          : {};
-        const currentOpts = (layoutsMap[layoutName] && typeof layoutsMap[layoutName] === "object" && !Array.isArray(layoutsMap[layoutName]))
-          ? { ...layoutsMap[layoutName] }
-          : {};
-        currentOpts.pulse_drawer = nextValue;
-        layoutsMap[layoutName] = currentOpts;
-        try {
-          await writeTextFile(path, JSON.stringify({ ...data, layouts: layoutsMap }, null, 2) + "\n", raw);
-          return;
-        } catch {}
-      }
-      notify({ title: "Couldn't toggle Agent Pulse", level: "error" });
-    });
-  }
-
   render(cx) {
     const t = theme();
     const space = spaces().find((s) => s.active);
@@ -264,8 +230,6 @@ export default class GlassStatus extends View {
     const needs = list.filter((a) => a.status === "blocked").length;
     const working = list.filter((a) => a.status === "working").length;
     const opts = layoutOptions();
-    const hasPulseOption = typeof opts.pulse_drawer === "boolean";
-    const pulseOn = opts.pulse_drawer === true;
     const themeKey = settings().theme;
     const themeLabel = THEME_LABELS[themeKey] ?? (typeof themeKey === "string" ? themeKey : "Glass");
     this.scheduleThemeSync(cx, opts, themeKey, t);
@@ -314,16 +278,6 @@ export default class GlassStatus extends View {
           .when(needs > 0, (el) => el.child(div().text_color(t.blocked).child(`· ${needs} ${needs === 1 ? "needs" : "need"} you`))),
       )
       .child(div().flex_1())
-      .when(hasPulseOption, (el) => el.child(
-        pill(
-          "status-pulse",
-          "mods/glass-status/activity.svg",
-          "Pulse",
-          pulseOn,
-          pulseOn ? "Hide Agent & Git Pulse drawer" : "Show Agent & Git Pulse drawer",
-          (_e, cx) => this.togglePulse(cx),
-        ),
-      ))
       .child(
         pill(
           "status-studio",

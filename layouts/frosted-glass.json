@@ -217,12 +217,6 @@
         }
       }
     },
-    "pulse_drawer": {
-      "kind": "switch",
-      "label": "Agent Pulse drawer",
-      "description": "Show the floating Agent & Git Pulse drawer on the right edge.",
-      "default": false
-    },
     "sidebar_button": {
       "kind": "choice",
       "label": "Sidebar button",
@@ -392,17 +386,6 @@
           "id": "work-body",
           "type": "row",
           "gap": 10,
-          "floating": [
-            {
-              "id": "agent-pulse",
-              "content": {
-                "mod": "agent-pulse"
-              },
-              "edge": "right",
-              "align": "center",
-              "peek": 46
-            }
-          ],
           "children": [
             {
               "id": "sheet-left-margin",

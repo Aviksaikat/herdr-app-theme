@@ -91,17 +91,6 @@ export default class GlassStudio extends View {
     });
   }
 
-  togglePulse(cx, nextValue) {
-    if (checking()) return;
-    const layoutName = shared("layout");
-    if (!layoutName) return;
-    cx.spawn(async (cx) => {
-      const ok = await setLayoutOption(layoutName, "pulse_drawer", nextValue);
-      this.message = ok ? null : "Couldn't update settings.json for Pulse drawer.";
-      cx.notify();
-    });
-  }
-
   key(e, cx) {
     if (e.key === "escape") {
       closeOverlay(props().overlay);
@@ -113,9 +102,6 @@ export default class GlassStudio extends View {
     const t = theme();
     const layoutName = shared("layout");
     const isShipped = SHIPPED.includes(layoutName);
-    const opts = layoutOptions();
-    const hasPulse = typeof opts.pulse_drawer === "boolean";
-    const pulseOn = opts.pulse_drawer === true;
 
     const heading = (title, note) => h_flex()
       .items_center()
@@ -253,17 +239,6 @@ export default class GlassStudio extends View {
             (id, cx) => this.applyLayout(cx, { backdropMode: id }),
           )),
       )
-      .when(hasPulse, (el) => el.child(
-        v_flex()
-          .gap(5)
-          .child(heading("Agent & Git Pulse", "Floating edge drawer"))
-          .child(segmented(
-            "pulse",
-            [["off", "Hidden (Glass only)"], ["on", "Shown (Glass + Pulse)"]],
-            pulseOn ? "on" : "off",
-            (id, cx) => this.togglePulse(cx, id === "on"),
-          )),
-      ))
       .when(Boolean(this.message) && !isShipped, (el) => el.child(div().text_size(12).text_color(t.blocked).child(this.message)));
   }
 }

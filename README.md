@@ -4,7 +4,7 @@ Frosted Glass layout, 12 dark themes & hybrid palettes, and modular status/tab/s
 
 - **Auto-synced Frosted Glass** — every glass card (`sidebar`, `tabs`, `panel`, `status`), terminal `pane`, card rim border, and active focus border automatically matches whichever **Theme** you pick in **Settings -> Look** or **Glass Studio**.
 - **4 Clarity Levels** — `Ultra Clear`, `Clear` (default), `Balanced`, and `Deep Glass` directly in **Settings -> Look -> Glass clarity** and **Glass Studio**.
-- **4 Modular Mods** — `glass-tabs`, `glass-status`, `glass-studio` (interactive 12-palette switcher + backdrop toggle), and `agent-pulse` (floating right-edge drawer or standalone monitor window).
+- **3 Modular Mods** — `glass-tabs`, `glass-status`, and `glass-studio` (interactive 12-palette switcher + backdrop toggle).
 
 ---
 
@@ -43,9 +43,9 @@ Frosted Glass layout, 12 dark themes & hybrid palettes, and modular status/tab/s
 - `catppuccin-frappe` — Nordic slate & ice
 - `catppuccin-macchiato` — Plum & flamingo
 - `catppuccin-sapphire` — Cobalt & sky
-- `catppuccin-dracula` — Berry & neon pink
+- `catppuccin-dracula` — Midnight & mint
 - `dracula` — Twilight & violet
-- `dracula-material` — Aubergine & orchid
+- `dracula-material` — Obsidian & indigo
 - `gruvbox-amber` — Espresso & amber
 - `material-dark` — Carbon & lilac
 - `tokyo-catppuccin` — Indigo & pastel blue
@@ -57,16 +57,14 @@ Frosted Glass layout, 12 dark themes & hybrid palettes, and modular status/tab/s
   - **Glass clarity**: `Ultra Clear`, `Clear`, `Balanced`, `Deep Glass`
   - **Card corners**: `8px`, `14px`, `20px`
   - **Spacing**: `Compact`, `Balanced`, `Airy`
-  - **Agent Pulse drawer**: `Off` / `On`
   - **Sidebar button**: `Fold to rail` / `Hide`
   - **Space marks**: `Color` / `Letter`
   - **Helpers**: `Show` / `Folded`
 
 ### Mods (`mods/`)
 - `glass-tabs` — translucent tab strip with accent-tinted active tab pills and panel toggles.
-- `glass-status` — status bar showing space machine/git branch/agents, `Pulse` toggle, active theme pill (`Glass Studio` shortcut), and automatic theme/clarity layout syncing.
-- `glass-studio` — interactive 4x3 palette picker, Frost Clarity selector, Desktop Blur / Tinted Gradient toggle, and Agent Pulse drawer switch (`app.palette` -> `Glass Studio`).
-- `agent-pulse` — floating edge `peek` drawer and pop-out monitor for space status, running agents, and git info.
+- `glass-status` — status bar showing space machine, git branch, agent count, active theme pill (`Glass Studio` shortcut), and automatic theme/clarity layout syncing.
+- `glass-studio` — interactive 4x3 palette picker, Frost Clarity selector, and Desktop Blur / Tinted Gradient toggle (`app.palette` -> `Glass Studio`).
 
 ---
 
