@@ -10,7 +10,7 @@
   ],
   "window_blur": true,
   "background": "#00000000",
-  "theme": "catppuccin-macchiato",
+  "theme": "dracula",
   "colors": {
     "canvas": "#00000000",
     "chrome": "#00000000",
@@ -281,10 +281,10 @@
       },
       "min": 76,
       "max": 480,
-      "background": "#2413304d",
+      "background": "#1f20304d",
       "border": {
         "width": 1,
-        "color": "#ff79c659"
+        "color": "#bd93f959"
       },
       "radius": 16,
       "resizable": false,
@@ -370,10 +370,10 @@
           "size": {
             "px": 42
           },
-          "background": "#2413304d",
+          "background": "#1f20304d",
           "border": {
             "width": 1,
-            "color": "#ff79c659"
+            "color": "#bd93f959"
           },
           "radius": 14,
           "resizable": false,
@@ -421,15 +421,15 @@
                 "pane": {
                   "gap": 10,
                   "radius": 14,
-                  "background": "#2d193a70",
+                  "background": "#26283b70",
                   "lone": true,
                   "border": {
                     "width": 1,
-                    "color": "#ff79c647"
+                    "color": "#bd93f947"
                   },
                   "focus": {
                     "width": 1,
-                    "color": "#ff79c6cc"
+                    "color": "#bd93f9cc"
                   },
                   "veil": 0.15,
                   "header": {
@@ -452,10 +452,10 @@
               },
               "min": 280,
               "max": 900,
-              "background": "#2413304d",
+              "background": "#1f20304d",
               "border": {
                 "width": 1,
-                "color": "#ff79c659"
+                "color": "#bd93f959"
               },
               "radius": 14,
               "children": [
@@ -496,10 +496,10 @@
           "size": {
             "px": 30
           },
-          "background": "#2413304d",
+          "background": "#1f20304d",
           "border": {
             "width": 1,
-            "color": "#ff79c659"
+            "color": "#bd93f959"
           },
           "radius": 12,
           "content": {
