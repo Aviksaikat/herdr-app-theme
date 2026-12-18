@@ -10,7 +10,7 @@ import {
 
 const SHIPPED = ["main", "terminals", "win98"];
 const CARDS = ["top", "sidebar", "tabs", "panel", "status"];
-const PASTEL_STRIPS = ["#cba6f7", "#89dceb", "#f9e2af", "#a6e3a1"];
+const PASTEL_STRIPS = ["#7a7aa0", "#5599ff", "#e05a4f", "#ff9966", "#ff9900"];
 
 const THEME_LABELS = {
   "tokyo-cyan": "Tokyo Cyan",

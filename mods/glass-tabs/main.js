@@ -2,7 +2,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, checking, run, openOverlay, theme, window, shared, layout, settings, props } from "herdr";
 
-const PASTEL_PILLS = ["#cba6f7", "#89dceb", "#a6e3a1", "#f9e2af", "#f38ba8"];
+const PASTEL_PILLS = ["#99ccff", "#d95a50", "#9999ff", "#cc99cc", "#ffcc99"];
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -133,12 +133,12 @@ export default class GlassTabs extends View {
       const activeBorder = withAlpha(t.accent, "88");
       const activeBg = withAlpha(t.accent, "2b");
       const pastelBase = c.status === "blocked" && !c.active
-        ? "#f38ba8"
+        ? "#ff5544"
         : c.active
-          ? "#fab387"
+          ? "#ff9900"
           : PASTEL_PILLS[i % PASTEL_PILLS.length];
       const tabBg = isPastel
-        ? (c.active ? "#fab387e8" : withAlpha(pastelBase, "b8"))
+        ? (c.active ? "#ff9900eb" : withAlpha(pastelBase, "cc"))
         : (c.active ? activeBg : "#00000000");
       const tabFg = isPastel ? "#11111b" : (c.active ? t.foreground : t.muted);
       const tabLabel = isPastel ? `${String(i + 1).padStart(2, "0")} ${name.toUpperCase()}` : name;
@@ -292,11 +292,11 @@ export default class GlassTabs extends View {
           .justify_center()
           .rounded(13)
           .cursor_pointer()
-          .bg("#ffffff24")
-          .text_color(t.foreground)
+          .bg("#7a7aa0cc")
+          .text_color("#11111b")
           .text_size(13)
           .font_semibold()
-          .hover((s) => s.bg("#cba6f7b8").text_color("#11111b"))
+          .hover((s) => s.bg("#9999ffe0").text_color("#11111b"))
           .tooltip("New tab")
           .on_mouse_down("left", stop)
           .on_click(() => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 }))

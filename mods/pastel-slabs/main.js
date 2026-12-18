@@ -7,15 +7,15 @@ import {
 
 const DEFAULT_WIDTH = 232;
 const RAIL_WIDTH = 76;
-const SLAB_CYCLE = ["#89dcebc8", "#cba6f7c8", "#a6e3a1c8", "#f9e2afc8"];
-const RIBBON_COLORS = ["#cba6f7cf", "#89dcebcf", "#f9e2afcf", "#a6e3a1cf"];
+const SLAB_CYCLE = ["#ffcc99d9", "#cc99ccd9", "#e06055d9", "#99ccffd9", "#9999ffd9"];
+const RIBBON_COLORS = ["#ff9900e0", "#d95a50db", "#cc99cce0", "#ffcc99d9", "#99ccffe0"];
 const DARK_INK = "#11111b";
 
 const STATUS_META = {
-  working: { color: "#89dceb", label: "WORKING", pulse: false },
-  blocked: { color: "#f38ba8", label: "NEEDS YOU", pulse: true },
-  done: { color: "#a6e3a1", label: "DONE", pulse: false },
-  idle: { color: "#cba6f7", label: "STANDING BY", pulse: false },
+  working: { color: "#99ccff", label: "WORKING", pulse: false },
+  blocked: { color: "#ff5544", label: "NEEDS YOU", pulse: true },
+  done: { color: "#ffcc66", label: "DONE", pulse: false },
+  idle: { color: "#9999ff", label: "STANDING BY", pulse: false },
 };
 
 function findNode(node, id) {
@@ -116,7 +116,7 @@ export default class PastelSlabs extends View {
           .flex_none()
           .rounded_tl(14)
           .rounded_bl(8)
-          .bg("#fab387d9")
+          .bg("#ff9900e6")
           .text_color(DARK_INK)
           .px(10)
           .pb(6)
@@ -140,7 +140,9 @@ export default class PastelSlabs extends View {
               .bg(c)
               .when(isLast, (el) => el.rounded_r(9))
               .when(idx === 0, (el) => el.rounded_l(4));
-            return idx === 2 ? seg.flex_1().min_w(28) : seg.w(idx === 0 ? 72 : idx === 1 ? 84 : 62).flex_none();
+            if (idx === 3) return seg.flex_1().min_w(28);
+            const widths = [88, 56, 66, 0, 50];
+            return seg.w(widths[idx] ?? 56).flex_none();
           })),
       )
       .child(
@@ -153,15 +155,25 @@ export default class PastelSlabs extends View {
               .px(8)
               .py(3)
               .rounded(7)
-              .bg("#fab3872e")
+              .bg("#0f111a88")
               .border(1)
-              .border_color("#fab38766")
+              .border_color("#ff990088")
               .text_size(12.5)
               .font_bold()
-              .text_color("#fab387")
+              .text_color("#ff9900")
               .child(spaceTitle),
           )
-          .child(div().text_size(12).font_medium().text_color(t.muted).child(clockNow())),
+          .child(
+            div()
+              .px(7)
+              .py(3)
+              .rounded(6)
+              .bg("#0f111a70")
+              .text_size(12)
+              .font_bold()
+              .text_color("#ffcc66")
+              .child(clockNow()),
+          ),
       );
   }
 
@@ -185,7 +197,7 @@ export default class PastelSlabs extends View {
           .h(26)
           .px(10)
           .rounded(9)
-          .bg("#cba6f7d9")
+          .bg("#cc99cce0")
           .text_color(DARK_INK)
           .items_center()
           .text_size(11)
@@ -199,7 +211,7 @@ export default class PastelSlabs extends View {
           .px(10)
           .rounded(9)
           .cursor_pointer()
-          .bg("#fab387e0")
+          .bg("#ff9900eb")
           .text_color(DARK_INK)
           .items_center()
           .text_size(12)
@@ -271,7 +283,7 @@ export default class PastelSlabs extends View {
           .track_scroll(this.spaceScroll)
           .children(spaceList.map((s, idx) => {
             const blocked = blockedSpaces.has(s.id);
-            const fill = blocked ? "#f38ba8eb" : s.active ? "#fab387eb" : SLAB_CYCLE[idx % SLAB_CYCLE.length];
+            const fill = blocked ? "#ff5544eb" : s.active ? "#ff9900eb" : SLAB_CYCLE[idx % SLAB_CYCLE.length];
             return h_flex()
               .id(`rail-space-${s.id}`)
               .w(54)
@@ -306,11 +318,11 @@ export default class PastelSlabs extends View {
           .items_center()
           .justify_center()
           .cursor_pointer()
-          .bg("#0f111a66")
-          .text_color(t.foreground)
+          .bg("#666688cc")
+          .text_color("#eef0f8")
           .text_size(13)
           .font_bold()
-          .hover((el) => el.bg("#cba6f7cc").text_color(DARK_INK))
+          .hover((el) => el.bg("#9999ffe0").text_color(DARK_INK))
           .tooltip("New space")
           .on_click(() => this.openNewSpace())
           .child("+"),
@@ -428,7 +440,7 @@ export default class PastelSlabs extends View {
           .rounded(9)
           .items_center()
           .justify_between()
-          .bg("#cba6f7d4")
+          .bg("#ff9966e0")
           .text_color(DARK_INK)
           .text_size(11)
           .font_bold()
@@ -446,7 +458,7 @@ export default class PastelSlabs extends View {
           .track_scroll(this.spaceScroll)
           .children(spaceList.map((s, idx) => {
             const blocked = blockedSpaces.has(s.id);
-            const fill = blocked ? "#f38ba8eb" : s.active ? "#fab387eb" : SLAB_CYCLE[idx % SLAB_CYCLE.length];
+            const fill = blocked ? "#ff5544eb" : s.active ? "#ff9900eb" : SLAB_CYCLE[idx % SLAB_CYCLE.length];
             const tag = spaceBadge(s, idx);
             return h_flex()
               .id(`space-${s.id}`)
@@ -481,13 +493,13 @@ export default class PastelSlabs extends View {
           .items_center()
           .justify_center()
           .cursor_pointer()
-          .bg("#0f111a66")
+          .bg("#666688c4")
           .border(1)
-          .border_color(t.border)
-          .text_color(t.foreground)
+          .border_color("#ffffff24")
+          .text_color("#eef0f8")
           .text_size(11.5)
           .font_bold()
-          .hover((el) => el.bg("#cba6f7cc").text_color(DARK_INK))
+          .hover((el) => el.bg("#9999ffe0").text_color(DARK_INK))
           .on_click(() => this.openNewSpace())
           .child("+ NEW SPACE"),
       )
@@ -499,7 +511,7 @@ export default class PastelSlabs extends View {
           .rounded(9)
           .items_center()
           .justify_between()
-          .bg("#89dcebcf")
+          .bg("#cc99cce0")
           .text_color(DARK_INK)
           .text_size(11)
           .font_bold()
@@ -554,7 +566,7 @@ export default class PastelSlabs extends View {
                   .flex_1()
                   .min_w(0)
                   .gap(2)
-                  .child(div().text_size(11).font_semibold().text_color(a.focused ? "#fab387" : t.foreground).truncate().child(title))
+                  .child(div().text_size(11).font_semibold().text_color(a.focused ? "#ff9900" : "#ffcc99").truncate().child(title))
                   .child(div().text_size(9.8).font_medium().text_color(st.color).truncate().child(sub)),
               );
           })),
@@ -569,9 +581,9 @@ export default class PastelSlabs extends View {
           .items_center()
           .justify_between()
           .cursor_pointer()
-          .bg("#cba6f7d4")
+          .bg("#7a7aa0d9")
           .text_color(DARK_INK)
-          .hover((el) => el.bg("#d8b9fad9"))
+          .hover((el) => el.bg("#9999ffe0"))
           .on_click(() => openOverlay({ mod: "menu", kind: "popup", width: 210, props: { tab: "global" } }))
           .child(
             h_flex()
